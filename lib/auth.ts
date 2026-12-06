@@ -13,17 +13,19 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       role: {
-        type: "string",
-        input: false,
+        type: ["admin", "seeker", "recruiter"],
+        required: true,
+        defaultValue: "seeker",
+        input: true,
       },
     },
   },
-  socialProviders: {
+  /* socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
-  },
+  }, */
 
   database: mongodbAdapter(db, {
     client,

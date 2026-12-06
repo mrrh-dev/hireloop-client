@@ -4,22 +4,46 @@ import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
+
+const roles = [
+  {
+    value: "seeker",
+    label: "Job Seeker",
+    description: "I'm looking for a job",
+  },
+  {
+    value: "recruiter",
+    label: "Recruiter",
+    description: "I'm hiring for my company",
+  },
+  { value: "admin", label: "Admin", description: "I manage the platform" },
+] as const
+
+type Role = (typeof roles)[number]["value"]
 
 const SignUpPage = () => {
-  const [form, setForm] = useState({ name: "", email: "", password: "" })
-
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "seeker" as Role,
+  })
+  const router = useRouter()
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // TODO: integrate auth (better-auth) later
-    console.log("sign-up form data:", form)
     const { data, error } = await authClient.signUp.email({
-      name: form.name, // required, The name of the user.
-      email: form.email, // required, The email address of the user.
-      password: form.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
-
-      callbackURL: "/", // An optional URL to redirect to after the user signs up.
+      name: form.name,
+      email: form.email,
+      password: form.password,
+      role: form.role,
+      callbackURL: "/",
     })
-    console.log("form data after submit", data, error)
+    console.log("sign-up result:", data, error)
+    if (error) {
+      console.log("something went wrong")
+    }
+    router.push("/")
   }
 
   return (
@@ -77,6 +101,37 @@ const SignUpPage = () => {
               className="h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
+
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="text-sm font-medium">I am a</legend>
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
+              {roles.map((r) => (
+                <label
+                  key={r.value}
+                  className={`cursor-pointer rounded-lg border p-2.5 text-center transition-colors ${
+                    form.role === r.value
+                      ? "border-primary bg-muted"
+                      : "border-input hover:bg-muted/50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={r.value}
+                    checked={form.role === r.value}
+                    onChange={(e) =>
+                      setForm({ ...form, role: e.target.value as Role })
+                    }
+                    className="sr-only"
+                  />
+                  <span className="block text-sm font-medium">{r.label}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {r.description}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <Button type="submit" className="h-10">
             Sign Up

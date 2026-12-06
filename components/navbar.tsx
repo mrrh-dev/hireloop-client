@@ -11,6 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useSession, signOut } from "@/lib/auth-client"
 
 const navLinks = [
   { label: "Browse Jobs", href: "/jobs" },
@@ -20,7 +21,11 @@ const navLinks = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
-
+  const { data: session } = useSession()
+  console.log("user session", session)
+  const handlesignout = async () => {
+    await signOut()
+  }
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -45,22 +50,41 @@ export function Navbar() {
 
         {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            render={<Link href="/sign-in" />}
-          >
-            Sign In
-          </Button>
-          <Button nativeButton={false} render={<Link href="/sign-up" />}>
-            Get Started
-          </Button>
+          {session?.user ? (
+            <>
+              <span>
+                Welcome {session?.user.name}, {session?.user.role}
+              </span>
+              <Button
+                onClick={handlesignout}
+                variant="ghost"
+                nativeButton={false}
+              >
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                nativeButton={false}
+                render={<Link href="/sign-in" />}
+              >
+                Sign In
+              </Button>
+              <Button nativeButton={false} render={<Link href="/sign-up" />}>
+                Sign Up
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile menu */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            render={<Button variant="ghost" size="icon" aria-label="Open menu" />}
+            render={
+              <Button variant="ghost" size="icon" aria-label="Open menu" />
+            }
             className="md:hidden"
           >
             <Menu className="h-5 w-5" />
@@ -93,7 +117,7 @@ export function Navbar() {
                 nativeButton={false}
                 render={<Link href="/sign-up" onClick={() => setOpen(false)} />}
               >
-                Get Started
+                Sign Up
               </Button>
             </div>
           </SheetContent>
