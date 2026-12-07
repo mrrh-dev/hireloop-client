@@ -13,15 +13,19 @@ import {
 } from "@/components/ui/sheet"
 import { useSession, signOut } from "@/lib/auth-client"
 
-const navLinks = [
-  { label: "Browse Jobs", href: "/jobs" },
-  { label: "Company", href: "/companies" },
-  { label: "Pricing", href: "/pricing" },
-]
-
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const { data: session } = useSession()
+  const navLinks = [
+    { label: "Browse Jobs", href: "/jobs" },
+    { label: "Company", href: "/companies" },
+    { label: "Pricing", href: "/pricing" },
+    {
+      label: "Dashboard",
+      href: `/dashboard/${session?.user.role || "seeker"}`,
+    },
+  ] as const
+
   console.log("user session", session)
   const handlesignout = async () => {
     await signOut()
