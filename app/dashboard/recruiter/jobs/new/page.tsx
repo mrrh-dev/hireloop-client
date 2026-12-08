@@ -26,6 +26,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "cn"
 import { createjob } from "@/lib/actions/jobs"
+import type { JobForm } from "@/lib/jobs"
+
+// re-exported so `lib/actions/jobs.ts` can keep importing the type from here
+export type { JobForm } from "@/lib/jobs"
 
 const categories = [
   "Engineering & Tech",
@@ -39,21 +43,6 @@ const categories = [
 const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"]
 
 const frequencies = ["per hour", "per day", "per month", "per year"]
-
-export type JobForm = {
-  title: string
-  company: string
-  category: string
-  jobType: string
-  isRemote: boolean
-  location: string
-  deadline: string
-  minSalary: string
-  maxSalary: string
-  frequency: string
-  responsibilities: string
-  qualifications: string
-}
 
 const initialForm: JobForm = {
   title: "",
